@@ -6,9 +6,6 @@ console.log(
 	"color: #00FFC9; font-weight: bold;",
 );
 
-// === (CACHE BUSTING) ===
-const cacheVersion = Date.now(); // Cache version counter to force browser cache reset on update
-
 // --- Helper function for HTML escaping ---
 function escapeHtml(text) {
 	if (!text) return "";
@@ -191,7 +188,7 @@ const DA_StyleSelectorNode = {
 		// 3. DOM Structure
 		const container = document.createElement("div");
 		container.style.cssText =
-			"display:flex; flex-direction:column; width:100%; height:100%; flex: 1 1 0px; min-width: 0px; min-height: 0px; background-color:#1e1e1e; color:#ccc; font-family:sans-serif; overflow:hidden; border-radius:4px;";
+			"display:flex; flex-direction:column; width:100%; height:100%; flex: 1 1 0px; min-width: 0px; min-height: 0px; background-color:#1e1e1e; color:#ccc; font-family:sans-serif; overflow:hidden; border-radius:4px; clip-path: inset(0);";
 		container.addEventListener("wheel", (e) => e.stopPropagation(), {
 			passive: true,
 		});
@@ -270,18 +267,20 @@ const DA_StyleSelectorNode = {
 		container.appendChild(galleryScroll);
 		node.addDOMWidget("style_gallery_widget", "div", container);
 
-		// Lazy Load Observer
-		const lazyImageObserver = new IntersectionObserver((entries, observer) => {
-			entries.forEach((entry) => {
-				if (entry.isIntersecting) {
-					const img = entry.target;
-					if (img.dataset.src) {
-						img.src = img.dataset.src;
-					}
-					observer.unobserve(img);
-				}
-			});
-		});
+		// Observer for PNG export: includes <img> only for cards that fit completely into the window
+		const exportImageObserver = new IntersectionObserver(
+			(entries) => {
+				entries.forEach((entry) => {
+					const img = entry.target.querySelector("img");
+					if (!img) return;
+					img.style.display = entry.isIntersecting ? "block" : "none";
+				});
+			},
+			{
+				root: galleryScroll,
+				threshold: 0.9,
+			},
+		);
 
 		// === FIX FOR NODES 2.0: GLOBAL WHEEL INTERCEPTION ===
 		// In Nodes 2.0, the canvas intercepts wheel events globally.
@@ -306,6 +305,7 @@ const DA_StyleSelectorNode = {
 		// Optionally: cleanup on node removal (if ComfyUI ever starts calling onDestroy)
 		const originalOnRemoved = node.onRemoved;
 		node.onRemoved = function () {
+			exportImageObserver.disconnect();
 			document.removeEventListener("wheel", wheelHandler, { capture: true });
 			if (originalOnRemoved) originalOnRemoved.call(this);
 		};
@@ -358,10 +358,10 @@ const DA_StyleSelectorNode = {
 			// Adding a style name with orange highlighting
 			tooltipEl.innerHTML = `<span class="t-name">${escapeHtml(style.name)}</span>`;
 
-			// Positive промпт
+			// Positive
 			tooltipEl.innerHTML += `<span class="t-pos">Positive:</span><span class="t-txt">${escapeHtml(style.positive || "None")}</span>`;
 
-			// Negative промпт (если есть)
+			// Negative
 			if (style.negative) {
 				tooltipEl.innerHTML += `<span class="t-neg">Negative:</span><span class="t-txt">${escapeHtml(style.negative)}</span>`;
 			}
@@ -392,17 +392,21 @@ const DA_StyleSelectorNode = {
 
 			const imgContainer = document.createElement("div");
 			imgContainer.style.cssText =
-				"width:100%; height:100px; background:#111; display:flex; align-items:center; justify-content:center; overflow:hidden;";
+				"width:100%; height:122px; flex-shrink:0; background-color:#111; background-size:cover; background-position:center; background-repeat:no-repeat;";
+
 			const img = document.createElement("img");
-			img.style.cssText = "width:100%; height:100%; object-fit:cover;";
+			img.style.cssText =
+				"width:122px; height:122px; object-fit:cover; display:none;";
 
 			if (style.preview_url) {
 				const separator = style.preview_url.includes("?") ? "&" : "?";
-				img.dataset.src = `${style.preview_url}${separator}v=${cacheVersion}`;
-				img.src = createSvgPlaceholder("Loading...");
-				lazyImageObserver.observe(img);
+				const url = `${style.preview_url}${separator}v=${cacheVersion}`;
+				imgContainer.style.backgroundImage = `url("${url}")`;
+				img.src = url;
 			} else {
-				img.src = createSvgPlaceholder(style.name.substring(0, 10));
+				const placeholder = createSvgPlaceholder(style.name.substring(0, 10));
+				imgContainer.style.backgroundImage = `url("${placeholder}")`;
+				img.src = placeholder;
 			}
 
 			imgContainer.appendChild(img);
@@ -431,6 +435,7 @@ const DA_StyleSelectorNode = {
 
 		// Render entire grid
 		const renderGrid = () => {
+			exportImageObserver.disconnect();
 			grid.innerHTML = "";
 			const filterText = searchInput.value.toLowerCase();
 
@@ -445,11 +450,7 @@ const DA_StyleSelectorNode = {
 				if (matchesSearch && matchesTag) {
 					const card = createCard(style);
 					grid.appendChild(card);
-					// IMPORTANT: observe called here, after appendChild, so element is in DOM
-					const img = card.querySelector("img");
-					if (img?.dataset.src) {
-						lazyImageObserver.observe(img);
-					}
+					exportImageObserver.observe(card);
 				}
 			});
 

@@ -32,7 +32,7 @@ jobs:
             echo "$NOTES"
             echo "EOF"
           } >> "$GITHUB_ENV"
-      
+
       - name: Publish Custom Node
         uses: Comfy-Org/publish-node-action@v1
         with:

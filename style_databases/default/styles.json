@@ -680,11 +680,6 @@
     "negative_prompt": "daytime, bright, cheerful, clear"
     },
 	{
-    "name": "Diorama",
-    "positive": "diorama, imaginative lifelike 3D scenes in miniature",
-    "negative_prompt": ""
-    },
-	{
     "name": "Ice Sculpture",
     "positive": "ice sculpture, often for frozen art, ice carving, cold beauty",
     "negative_prompt": ""

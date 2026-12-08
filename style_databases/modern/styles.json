@@ -128,5 +128,20 @@
 	"name": "Illuminated Manuscript",
     "positive": "illuminated manuscript, gold leaf, ornate borders, miniature painting, medieval hand‑lettering",
     "negative_prompt": ""
+    },
+	{
+	"name": "Diorama",
+    "positive": "Diorama scene, tiny detailed world, controlled lighting, collectible look",
+    "negative_prompt": ""
+    },
+	{
+	"name": "Tim Burton Style",
+    "positive": "Tim Burton Style. A whimsically macabre illustration style built on elongated, spindly proportions and exaggerated angular gauntness, high-contrast graphic shading that carves gothic drama from stark light-and-dark simplicity, swirling, hand-drawn linework carrying a nervous, sketchy energy, darkly whimsical, gothic-fairytale charm that feels equal parts eerie and endearing.",
+    "negative_prompt": ""
+    },
+	{
+	"name": "LEGO Minifigure",
+    "positive": "LEGO Minifigure. A blocky, modular figure style built on cylindrical joint construction and simplified, interlocking geometric limbs standing in for naturalistic anatomy, a glossy, uniformly smooth plastic-like finish applied consistently across every segment, printed-style facial simplification, confident, clean separation between individually distinguishable component pieces, and a cheerful, systematized toy-design precision rooted in decades of modular construction-set tradition..",
+    "negative_prompt": ""
     }
 ]	

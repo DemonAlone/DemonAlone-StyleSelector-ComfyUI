@@ -1,3 +1,7 @@
+## 3.2.6
+- One remaining style.
+- Three new styles have been added.
+
 ## 3.2.4
 - More formating, cleanup for Python and JS.
 - Fix for native workflow png export.

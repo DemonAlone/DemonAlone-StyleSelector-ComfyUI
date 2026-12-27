@@ -400,7 +400,9 @@ const DA_StyleSelectorNode = {
 
 			if (style.preview_url) {
 				const separator = style.preview_url.includes("?") ? "&" : "?";
-				const url = `${style.preview_url}${separator}v=${cacheVersion}`;
+				const url = api.apiURL(
+					`${style.preview_url}${separator}v=${cacheVersion}`,
+				);
 				imgContainer.style.backgroundImage = `url("${url}")`;
 				img.src = url;
 			} else {

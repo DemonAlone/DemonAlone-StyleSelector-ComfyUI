@@ -1,3 +1,6 @@
+## 3.2.8
+- Fixed deprecated api call.
+
 ## 3.2.6
 - One remaining style.
 - Three new styles have been added.
